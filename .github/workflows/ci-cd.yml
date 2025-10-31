@@ -1,0 +1,41 @@
+name: "CI/CD Oracle Pipeline"
+
+on:
+  push:
+    branches: ["**"]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests
+        run: |
+          pytest -q
+
+      # Build and push Docker image when pushing to main
+      - name: Login to Docker Hub
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+
+      - name: Build and push image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          IMAGE_NAME="${{ secrets.DOCKER_USERNAME }}/devops-oracle:latest"
+          docker build -t $IMAGE_NAME .
+          docker push $IMAGE_NAME
+
+# NOTE: Add DOCKER_USERNAME and DOCKER_PASSWORD to repository Secrets.

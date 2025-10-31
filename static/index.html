@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DevOps Oracle — Frontend</title>
+    <style>
+      :root{--bg:#071029;--panel:#041022;--accent:#7c5cff;--muted:#98a8c3}
+      html,body{height:100%}
+      body { font-family: Inter, 'Segoe UI', Roboto, Arial; margin:0; background:linear-gradient(135deg,#061026,#07142a 60%); color:#e6eef8; display:flex; align-items:flex-start; padding:48px }
+      .wrap{max-width:880px; width:100%}
+      header{display:flex;align-items:center;gap:16px}
+      h1{margin:0;font-size:2.2rem;letter-spacing:-0.02em}
+      .badge{background:linear-gradient(90deg,var(--accent),#00c2ff); padding:6px 10px; border-radius:999px; color:#001; font-weight:700}
+      .card { background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:22px; border-radius:12px; margin-top:18px; box-shadow:0 6px 20px rgba(2,6,23,0.6) }
+      label{font-size:0.95rem;color:var(--muted)}
+      input{display:block;width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit;margin-top:8px}
+      .buttons{display:flex;gap:12px;margin-top:12px}
+      button{background:var(--accent);border:none;color:#fff;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+      button.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+      .prophecy{margin-top:18px;padding:14px;border-radius:10px;background:linear-gradient(90deg, rgba(124,92,255,0.12), rgba(0,194,255,0.06));box-shadow:inset 0 1px 0 rgba(255,255,255,0.02)}
+      .prophecy .text{font-size:1rem}
+      .prophecy .luck{margin-top:8px;font-weight:700;color:#fff}
+      footer{margin-top:18px;color:var(--muted);font-size:0.9rem}
+      .sparkle{display:inline-block;margin-left:8px;transform:translateY(-2px)}
+      .examples{margin-top:8px;color:var(--muted);font-size:0.9rem}
+      .floating-emoji{position:fixed;right:32px;top:32px;font-size:2.6rem;opacity:0.9}
+      @keyframes wiggle{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+      .floating-emoji{animation:wiggle 3s ease-in-out infinite}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>DevOps Oracle <span class="sparkle">✨</span></h1>
+        <div class="badge">v0.1 — playtime</div>
+      </header>
+
+      <div class="card">
+        <p>Tell the oracle your vibe and get a Gen Z-level prophecy, plus a luck score. Keep it wholesome or chaotic — the oracle listens.</p>
+
+        <label for="mood">Your mood</label>
+        <input id="mood" placeholder="e.g. 'stressed about deploys' or 'ready to ship'" />
+        <div class="examples">Try: <em>stressed about deploys</em>, <em>ship it</em>, <em>code vibes</em></div>
+
+        <div class="buttons">
+          <button id="ask">Ask the Oracle</button>
+          <button class="secondary" id="surprise">Surprise me</button>
+          <button class="secondary" id="clear">Clear</button>
+        </div>
+
+        <div id="out" class="prophecy" style="display:none">
+          <div class="text" id="prop-text"></div>
+          <div class="luck" id="prop-luck"></div>
+        </div>
+      </div>
+
+      <footer>Tip: interactive API docs at <code>/docs</code>. Fail fast, laugh often. 😄</footer>
+    </div>
+    <div class="floating-emoji">🪄</div>
+
+    <script>
+      const out = document.getElementById('out');
+      const propText = document.getElementById('prop-text');
+      const propLuck = document.getElementById('prop-luck');
+      const moodInput = document.getElementById('mood');
+
+      function showProphecy(prophecy, luck){
+        propText.innerHTML = `<strong>Prophecy:</strong> ${prophecy}`;
+        propLuck.innerHTML = `Luck: ${luck} / 10`;
+        out.style.display = 'block';
+      }
+
+      async function ask(mood){
+        mood = (mood || '').trim() || 'mysterious';
+        propText.textContent = 'Asking the oracle...';
+        propLuck.textContent = '';
+        out.style.display = 'block';
+        try{
+          const res = await fetch('/oracle', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ mood })});
+          const j = await res.json();
+          showProphecy(j.prophecy, j.luck);
+        }catch(e){
+          propText.textContent = 'Network error. Is the server running?';
+          propLuck.textContent = '';
+        }
+      }
+
+      document.getElementById('ask').addEventListener('click', ()=> ask(moodInput.value));
+      document.getElementById('surprise').addEventListener('click', ()=> ask('random vibes'));
+      document.getElementById('clear').addEventListener('click', ()=>{ moodInput.value=''; out.style.display='none' });
+
+      // Support pressing Enter to ask
+      moodInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ ask(moodInput.value) } });
+    </script>
+  </body>
+</html>
